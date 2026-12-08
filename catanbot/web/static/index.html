@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Clairo</title>
+<link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/static/style.css?v=20261207b">
+</head>
+<body>
+<svg class="defs" aria-hidden="true">
+  <defs>
+    <!-- Crisp Colonist-style resource & piece icons -->
+    <symbol id="i-wood" viewBox="0 0 64 64">
+      <rect x="27" y="47" width="10" height="12" rx="2" fill="#5d3a1a"/>
+      <path d="M32 5 17 25h7L12 41h8L9 53h46L44 41h8L40 25h7Z" fill="currentColor"/>
+      <path d="M32 5 40 25h-8v28h23L44 41h8L40 25h7Z" fill="#000" opacity=".12"/>
+    </symbol>
+    <symbol id="i-brick" viewBox="0 0 64 64">
+      <rect x="6" y="14" width="24" height="13" rx="2.5" fill="currentColor"/>
+      <rect x="34" y="14" width="24" height="13" rx="2.5" fill="currentColor"/>
+      <rect x="6" y="31" width="13" height="13" rx="2.5" fill="currentColor"/>
+      <rect x="23" y="31" width="24" height="13" rx="2.5" fill="currentColor"/>
+      <rect x="51" y="31" width="7" height="13" rx="2.5" fill="currentColor"/>
+      <rect x="6" y="48" width="24" height="12" rx="2.5" fill="currentColor"/>
+      <rect x="34" y="48" width="24" height="12" rx="2.5" fill="currentColor"/>
+      <path d="M6 14h24v3H6zm28 0h24v3H34zM23 31h24v3H23z" fill="#fff" opacity=".2"/>
+    </symbol>
+    <symbol id="i-sheep" viewBox="0 0 64 64">
+      <path d="M23 47v10m14-10v10" stroke="#334224" stroke-width="4.5" stroke-linecap="round"/>
+      <path d="M17 26a9 9 0 0 1 16-6 9 9 0 0 1 13 7 8 8 0 0 1 4 15 9 9 0 0 1-11 11 9 9 0 0 1-15 0 9 9 0 0 1-11-9 9 9 0 0 1 4-18Z" fill="currentColor"/>
+      <ellipse cx="49" cy="34" rx="7.5" ry="6.5" fill="#3a4035"/>
+      <circle cx="51.5" cy="32.5" r="1.7" fill="#fff"/>
+    </symbol>
+    <symbol id="i-wheat" viewBox="0 0 64 64">
+      <path d="M32 9v48" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"/>
+      <path d="M32 21c-9 0-13-5-14-11 8-1 13 3 14 11Zm0 0c9 0 13-5 14-11-8-1-13 3-14 11Zm0 14c-9 0-13-5-14-11 8-1 13 3 14 11Zm0 0c9 0 13-5 14-11-8-1-13 3-14 11Zm0 14c-9 0-13-5-14-11 8-1 13 3 14 11Zm0 0c9 0 13-5 14-11-8-1-13 3-14 11Z" fill="currentColor"/>
+    </symbol>
+    <symbol id="i-ore" viewBox="0 0 64 64">
+      <path d="m5 57 16-32 9 14 11-28 18 46Z" fill="currentColor"/>
+      <path d="m41 11 5.5 14-4.5-2.5-3.5 3.5-3.5-3.5-3 2Z" fill="#ffffff" opacity=".82"/>
+      <path d="m21 25 4.2 8.2-3.2-1.8-2.6 2.3-2.4-2.2Z" fill="#ffffff" opacity=".7"/>
+    </symbol>
+    <symbol id="i-desert" viewBox="0 0 64 64">
+      <path d="M4 54c10-6 16-14 25-14s15 9 23 6c4-1 7-4 10-6v16H4Z" fill="currentColor"/>
+      <path d="M23 48V24a3.5 3.5 0 0 1 7 0v24Zm-9-11v-7a3 3 0 0 1 6 0v5h3v5h-6a3 3 0 0 1-3-3Zm25-3v-6a3 3 0 0 0-6 0v4h-3v5h6a3 3 0 0 0 3-3Z" fill="#4f8545"/>
+    </symbol>
+
+    <!-- Illustrated tile scene symbols (rendered onto hexes) -->
+    <symbol id="tile-wood" viewBox="0 0 100 100">
+      <g opacity=".9">
+        <rect x="26" y="56" width="5" height="9" rx="1" fill="#4d2e16"/>
+        <path d="M28.5 28 17 45h5l-8 13h29l-8-13h5Z" fill="#1b5924"/>
+        <rect x="68" y="54" width="5" height="9" rx="1" fill="#4d2e16"/>
+        <path d="M70.5 26 59 43h5l-8 13h29l-8-13h5Z" fill="#1e6328"/>
+        <rect x="46.5" y="47" width="7" height="12" rx="1.2" fill="#593518"/>
+        <path d="M50 14 35 35h6.5L32 50h36L58.5 35H65Z" fill="#277932"/>
+        <path d="M50 14 58.5 35H50v15h18L58.5 35H65Z" fill="#123d18" opacity=".18"/>
+      </g>
+    </symbol>
+    <symbol id="tile-brick" viewBox="0 0 100 100">
+      <path d="M12 64c8-18 22-28 34-22 10-12 28-10 42 22Z" fill="#a23b1e" opacity=".48"/>
+      <g fill="#e67e56" stroke="#852c15" stroke-width="1.8" stroke-linejoin="round">
+        <rect x="23" y="45" width="18" height="9" rx="1.8"/>
+        <rect x="43" y="45" width="18" height="9" rx="1.8"/>
+        <rect x="63" y="45" width="15" height="9" rx="1.8"/>
+        <rect x="31" y="35" width="18" height="9" rx="1.8"/>
+        <rect x="51" y="35" width="18" height="9" rx="1.8"/>
+        <rect x="41" y="25" width="18" height="9" rx="1.8"/>
+      </g>
+    </symbol>
+    <symbol id="tile-sheep" viewBox="0 0 100 100">
+      <path d="M10 64c15-10 31-11 46-4 12-7 25-6 34 4v8H10Z" fill="#649c26" opacity=".45"/>
+      <g transform="translate(22 28) scale(.55)">
+        <path d="M15 34v10m14-10v10" stroke="#3c4730" stroke-width="4" stroke-linecap="round"/>
+        <circle cx="15" cy="24" r="9" fill="#fffdf5"/>
+        <circle cx="24" cy="20" r="10" fill="#fffdf5"/>
+        <circle cx="31" cy="26" r="8.5" fill="#fffdf5"/>
+        <circle cx="22" cy="30" r="8.5" fill="#fffdf5"/>
+        <ellipse cx="40" cy="25" rx="6" ry="5" fill="#3b3f36"/>
+      </g>
+      <g transform="translate(52 33) scale(.46)">
+        <path d="M15 34v10m14-10v10" stroke="#3c4730" stroke-width="4" stroke-linecap="round"/>
+        <circle cx="15" cy="24" r="9" fill="#fffdf5"/>
+        <circle cx="24" cy="20" r="10" fill="#fffdf5"/>
+        <circle cx="31" cy="26" r="8.5" fill="#fffdf5"/>
+        <circle cx="22" cy="30" r="8.5" fill="#fffdf5"/>
+        <ellipse cx="40" cy="25" rx="6" ry="5" fill="#3b3f36"/>
+      </g>
+    </symbol>
+    <symbol id="tile-wheat" viewBox="0 0 100 100">
+      <path d="M12 64c18-10 42-10 76 0v8H12Z" fill="#c78a12" opacity=".35"/>
+      <g stroke="#fff3c4" stroke-width="2.6" stroke-linecap="round" fill="#fff0b3" opacity=".88">
+        <path d="M32 58V27"/><path d="M50 56V19"/><path d="M68 58V27"/>
+        <ellipse cx="27" cy="33" rx="3.2" ry="5.5" transform="rotate(-30 27 33)"/>
+        <ellipse cx="37" cy="33" rx="3.2" ry="5.5" transform="rotate(30 37 33)"/>
+        <ellipse cx="45" cy="26" rx="3.5" ry="6" transform="rotate(-30 45 26)"/>
+        <ellipse cx="55" cy="26" rx="3.5" ry="6" transform="rotate(30 55 26)"/>
+        <ellipse cx="45" cy="38" rx="3.5" ry="6" transform="rotate(-30 45 38)"/>
+        <ellipse cx="55" cy="38" rx="3.5" ry="6" transform="rotate(30 55 38)"/>
+        <ellipse cx="63" cy="33" rx="3.2" ry="5.5" transform="rotate(-30 63 33)"/>
+        <ellipse cx="73" cy="33" rx="3.2" ry="5.5" transform="rotate(30 73 33)"/>
+      </g>
+    </symbol>
+    <symbol id="tile-ore" viewBox="0 0 100 100">
+      <path d="M14 64 33 27l13 21 15-31 25 47Z" fill="#52606d"/>
+      <path d="M33 27 46 48 33 64Z" fill="#3c4854" opacity=".45"/>
+      <path d="M61 17 86 64H61Z" fill="#3a4652" opacity=".45"/>
+      <path d="M61 17 69.5 33l-5-3-4 4-4.5-3.5-4.5 2.5Z" fill="#f5f8fb"/>
+      <path d="M33 27 39 38l-3.8-2-3 2.5-3.2-2Z" fill="#eef4f9"/>
+    </symbol>
+    <symbol id="tile-desert" viewBox="0 0 100 100">
+      <path d="M12 62c14-10 27-11 40-3 12-6 24-5 36 3v10H12Z" fill="#c7a968" opacity=".48"/>
+      <path d="M47 56V31a4 4 0 0 1 8 0v25Zm-11-11v-8a3.2 3.2 0 0 1 6.4 0v5.5H47v5.5h-7.8a3.2 3.2 0 0 1-3.2-3Zm29-3v-7a3.2 3.2 0 0 0-6.4 0v4.5H55V45h6.8a3.2 3.2 0 0 0 3.2-3Z" fill="#4f8946"/>
+    </symbol>
+
+    <!-- Action, badge & piece icons -->
+    <symbol id="i-knight" viewBox="0 0 64 64">
+      <path d="M14 53c2-13 10-22 22-24l-4-7 9-8 11 11-7 6c6 6 7 14 8 22H14Z" fill="currentColor"/>
+      <path d="M31 24c-7 2-11 8-12 17h5c1-7 4-11 9-13Z" fill="#ffffff" opacity=".25"/>
+      <circle cx="45" cy="22" r="2.5" fill="#1b1b1b"/>
+    </symbol>
+    <symbol id="i-vp" viewBox="0 0 64 64">
+      <path d="m32 5 7 16 18 2-13 12 4 18-16-9-16 9 4-18L7 23l18-2Z" fill="currentColor"/>
+    </symbol>
+    <symbol id="i-road" viewBox="0 0 64 64">
+      <path d="M12 46 44 14l8 8-32 32Z" fill="currentColor" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M22 44 46 20" stroke="#fff" stroke-width="3" stroke-dasharray="5 5" stroke-linecap="round" opacity=".6"/>
+    </symbol>
+    <symbol id="i-house" viewBox="0 0 64 64">
+      <path d="M7 30 32 8l25 22-4 5-4-3v25H15V32l-4 3Z" fill="currentColor"/>
+      <path d="M26 40h12v17H26Z" fill="#ffffff" opacity=".32"/>
+    </symbol>
+    <symbol id="i-city" viewBox="0 0 64 64">
+      <path d="M6 57V27l14-14 14 14v8h24v22H6Z" fill="currentColor"/>
+      <path d="M34 35l12-10 12 10v22H34Z" fill="currentColor" opacity=".82"/>
+      <rect x="16" y="34" width="8" height="10" rx="1.5" fill="#fff" opacity=".35"/>
+      <rect x="42" y="42" width="8" height="9" rx="1.5" fill="#fff" opacity=".35"/>
+    </symbol>
+    <symbol id="i-card" viewBox="0 0 64 64">
+      <rect x="13" y="6" width="38" height="52" rx="6" fill="currentColor"/>
+      <path d="m32 18 4.5 9.5 10.5 1-7.5 7.5 2 10.5-9.5-5.5-9.5 5.5 2-10.5-7.5-7.5 10.5-1Z" fill="#fff" opacity=".85"/>
+    </symbol>
+    <symbol id="i-yop" viewBox="0 0 64 64">
+      <path d="M8 27h48v10H8zm4 14h40v20H12z" fill="currentColor"/>
+      <path d="M32 27c-9 0-16-5-16-11 0-5 6-8 11-4 3 2 5 7 5 15Zm0 0c9 0 16-5 16-11 0-5-6-8-11-4-3 2-5 7-5 15Z" fill="currentColor"/>
+      <path d="M28 27h8v34h-8z" fill="#ffffff" opacity=".25"/>
+    </symbol>
+    <symbol id="i-monopoly" viewBox="0 0 64 64">
+      <path d="m6 19 14 9 12-19 12 19 14-9-5 31H11Z" fill="currentColor"/>
+      <path d="M14 56h36v6H14Z" fill="currentColor"/>
+      <circle cx="20" cy="16" r="3" fill="#ffffff" opacity=".5"/><circle cx="44" cy="16" r="3" fill="#ffffff" opacity=".5"/>
+    </symbol>
+    <symbol id="i-port" viewBox="0 0 64 64">
+      <path d="M29 6h6v7h10v6H19v-6h10Zm3 13v31m-13-17h26M20 35c1 12 5 17 12 20 7-3 11-8 12-20" fill="none" stroke="currentColor" stroke-width="5.5" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="i-trade" viewBox="0 0 64 64">
+      <path d="M10 23h36l-8-8 5-5 17 17-17 17-5-5 8-8H10Z" fill="currentColor"/>
+      <path d="M54 41H18l8 8-5 5L4 37l17-17 5 5-8 8h36Z" fill="currentColor" opacity=".82"/>
+    </symbol>
+    <symbol id="i-check" viewBox="0 0 64 64">
+      <path d="M12 34 26 48 52 18" fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="i-dice" viewBox="0 0 64 64">
+      <rect x="7" y="7" width="50" height="50" rx="11" fill="currentColor"/>
+      <circle cx="22" cy="22" r="4.5" fill="#1e293b"/><circle cx="42" cy="22" r="4.5" fill="#1e293b"/>
+      <circle cx="32" cy="32" r="4.5" fill="#1e293b"/>
+      <circle cx="22" cy="42" r="4.5" fill="#1e293b"/><circle cx="42" cy="42" r="4.5" fill="#1e293b"/>
+    </symbol>
+    <symbol id="i-pawn" viewBox="0 0 64 64">
+      <path d="M32 6c8 0 14 6 14 14 0 5.8-2.8 10-7 13 6.2 4 9.5 11 9.5 19.5 0 4-2.2 6.5-6.5 6.5H22c-4.3 0-6.5-2.5-6.5-6.5C15.5 44 18.8 37 25 33c-4.2-3-7-7.2-7-13 0-8 6-14 14-14Z" fill="currentColor"/>
+      <ellipse cx="32" cy="58" rx="14" ry="3.5" fill="#000" opacity=".25"/>
+    </symbol>
+    <symbol id="i-crown" viewBox="0 0 64 64">
+      <path d="m6 18 14 10 12-20 12 20 14-10-5 34H11Z" fill="currentColor"/>
+    </symbol>
+    <symbol id="i-close" viewBox="0 0 64 64"><path d="m13 8-5 5 19 19-19 19 5 5 19-19 19 19 5-5-19-19 19-19-5-5-19 19Z" fill="currentColor"/></symbol>
+    <symbol id="i-user" viewBox="0 0 64 64"><circle cx="32" cy="21" r="12" fill="currentColor"/><path d="M12 56c2-13 10-20 20-20s18 7 20 20H12Z" fill="currentColor"/></symbol>
+    <symbol id="i-info" viewBox="0 0 64 64"><circle cx="32" cy="32" r="25" fill="none" stroke="currentColor" stroke-width="5"/><circle cx="32" cy="21" r="3.5" fill="currentColor"/><path d="M32 29v17" stroke="currentColor" stroke-width="5.5" stroke-linecap="round"/></symbol>
+  </defs>
+</svg>
+
+<div id="app" class="colonist-shell">
+  <!-- Main full-bleed azure ocean workspace (like Colonist.io) -->
+  <section class="arena">
+    <!-- Floating top HUD -->
+    <header class="topbar">
+      <div class="top-left">
+        <div class="brand">
+          <span class="brand-hex" aria-hidden="true"></span>
+          <div class="brand-copy">
+            <b>CLAIRO</b>
+            <span>1v1 · 15 VP</span>
+          </div>
+        </div>
+        <div class="match-pill hidden" id="matchPill"></div>
+      </div>
+
+      <div class="turn-banner" id="turnPill">
+        <div class="turn-banner-row">
+          <span class="dot"></span>
+          <span id="turnPillText">Loading…</span>
+        </div>
+        <div class="banner-clock hidden" id="clockBar">
+          <span class="clock-label" id="clockLabel">Time</span>
+          <div class="clock-track"><i id="clockFill"></i></div>
+          <b class="clock-text" id="clockText"></b>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <select class="hud-btn hud-select" id="presetSelect" aria-label="Bot search mode" title="Choose bot search engine">
+          <option value="0">V5.3 Champion</option>
+        </select>
+        <button class="hud-btn" id="costsBtn" type="button" title="Building costs"><svg><use href="#i-info"/></svg><span>Costs</span></button>
+        <button class="hud-btn account-btn" id="accountBtn" type="button"><svg><use href="#i-user"/></svg><span id="accountBtnText">Sign in</span></button>
+        <button class="hud-btn" id="newGameBtn" type="button">New game</button>
+      </div>
+    </header>
+
+    <!-- Collapsible Colonist-style Building Costs popover -->
+    <aside class="costs-popover hidden" id="costsPopover" aria-label="Building costs">
+      <div class="costs-head">
+        <b>Building Costs</b>
+        <button class="icon-btn tiny" id="closeCostsBtn" type="button" aria-label="Close building costs"><svg><use href="#i-close"/></svg></button>
+      </div>
+      <div class="costs-row"><span><svg><use href="#i-road"/></svg> Road <em>0 VP</em></span><div class="costs-icons"><i class="cd wood"></i><i class="cd brick"></i></div></div>
+      <div class="costs-row"><span><svg><use href="#i-house"/></svg> Settlement <em>1 VP</em></span><div class="costs-icons"><i class="cd wood"></i><i class="cd brick"></i><i class="cd sheep"></i><i class="cd wheat"></i></div></div>
+      <div class="costs-row"><span><svg><use href="#i-city"/></svg> City <em>2 VP</em></span><div class="costs-icons"><i class="cd wheat"></i><i class="cd wheat"></i><i class="cd ore"></i><i class="cd ore"></i><i class="cd ore"></i></div></div>
+      <div class="costs-row"><span><svg><use href="#i-card"/></svg> Dev Card <em>?</em></span><div class="costs-icons"><i class="cd sheep"></i><i class="cd wheat"></i><i class="cd ore"></i></div></div>
+      <div class="costs-foot">15 VP to win · Discard &gt; 9 · Friendly Robber (≤2 VP) · Balanced Dice<br><b>Keys:</b> Space Roll/End · R/S/C Build · T Trade · D Dev · Esc Cancel</div>
+    </aside>
+
+    <!-- Centered ocean board -->
+    <div class="board-stage" id="boardStage">
+      <svg id="board" role="img" aria-label="Game board"></svg>
+      <div class="toast" id="toast"></div>
+    </div>
+
+    <!-- Bottom floating Colonist.io Player Hand + Dice + Action Dock -->
+    <footer class="bottom-dock">
+      <section class="hand-dock" id="handPanel"></section>
+      <section class="action-dock">
+        <div class="dice-dock" id="dicePanel"></div>
+        <div class="controls-dock" id="controlsPanel"></div>
+      </section>
+    </footer>
+  </section>
+
+  <!-- Right Colonist.io Sidebar: Players + Prompt Strip + Activity Feed -->
+  <aside class="sidebar">
+    <section class="sidebar-section prompt-strip" id="promptPanel"></section>
+    <section class="sidebar-section players-section" id="playersPanel"></section>
+    <section class="sidebar-section log-section">
+      <div class="log-head">
+        <h3>Activity Feed</h3>
+        <button type="button" class="resign-link hidden" id="sidebarResignBtn">Resign</button>
+      </div>
+      <div id="log" class="log"></div>
+    </section>
+  </aside>
+</div>
+
+<!-- Modals (all IDs preserved for full API & test compatibility) -->
+<div class="modal auth-modal" id="authModal">
+  <div class="modal-card auth-card">
+    <div class="modal-head">
+      <h2 id="authHeading">Sign in</h2>
+    </div>
+    <p class="muted" style="margin:6px 0 16px">Sign in to play Clairo and keep track of your record.</p>
+    <div class="auth-tabs" role="tablist">
+      <button type="button" class="auth-tab active" data-auth-tab="login">Sign in</button>
+      <button type="button" class="auth-tab" data-auth-tab="register">Create account</button>
+    </div>
+    <form id="authForm">
+      <label class="field wide">
+        <span>Username</span>
+        <input id="authUsername" name="username" autocomplete="username" required>
+      </label>
+      <label class="field wide" style="margin-top:10px">
+        <span>Password</span>
+        <input id="authPassword" name="password" type="password" autocomplete="current-password" required>
+      </label>
+      <p class="form-error" id="authError"></p>
+      <div class="auth-actions">
+        <button class="primary big" id="authSubmitBtn" type="submit" style="width:100%">Sign in</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="modal stats-modal" id="statsModal">
+  <div class="modal-card stats-card">
+    <div class="modal-head">
+      <h2 id="statsUsername">Record</h2>
+      <div class="stats-head-actions">
+        <button class="ghost small-dark" id="logoutBtn" type="button">Sign out</button>
+        <button class="icon-btn" data-close="statsModal" aria-label="Close"><svg><use href="#i-close"/></svg></button>
+      </div>
+    </div>
+    <div class="stats-kpis" id="statsKpis"></div>
+    <div id="statsPending"></div>
+    <div class="stats-section-title">Recent games</div>
+    <div class="stats-history" id="statsHistory"></div>
+  </div>
+</div>
+
+<div class="modal" id="discardModal">
+  <div class="modal-card narrow">
+    <div class="modal-head"><h2>Discard cards</h2><button class="icon-btn" data-close="discardModal" aria-label="Close"><svg><use href="#i-close"/></svg></button></div>
+    <p class="muted" id="discardHint"></p>
+    <div class="resource-picker" id="discardCards"></div>
+    <div class="modal-actions"><span id="discardCount" class="muted"></span><button class="primary" id="discardBtn" disabled>Discard</button></div>
+  </div>
+</div>
+
+<div class="modal" id="pickerModal">
+  <div class="modal-card narrow">
+    <div class="modal-head"><h2 id="pickerTitle">Choose</h2><button class="icon-btn" data-close="pickerModal" aria-label="Close"><svg><use href="#i-close"/></svg></button></div>
+    <p class="muted" id="pickerHint"></p>
+    <div class="choice-grid" id="pickerChoices"></div>
+  </div>
+</div>
+
+<div class="modal" id="tradeModal">
+  <div class="modal-card trade-card">
+    <div class="modal-head"><h2>Trade with the bank</h2><button class="icon-btn" data-close="tradeModal" aria-label="Close"><svg><use href="#i-close"/></svg></button></div>
+    <p class="muted">Ports lower the rate. Pick what you want to receive.</p>
+    <div id="tradeBody"></div>
+  </div>
+</div>
+
+<div class="modal winner-modal" id="winnerModal">
+  <div class="modal-card winner-card">
+    <h1 id="winnerTitle">You win</h1>
+    <p class="muted winner-sub" id="winnerSub"></p>
+    <div class="winner-score" id="winnerScore"></div>
+    <div class="winner-record hidden" id="winnerRecord"></div>
+    <div class="winner-actions">
+      <button class="primary big hidden" id="nextLegBtn">Play Game 2 (Flipped)</button>
+      <button class="primary big" id="rematchBtn">New game</button>
+      <button class="ghost big hidden" id="winnerStatsBtn">Record</button>
+    </div>
+  </div>
+</div>
+
+<script src="/static/app.js?v=20261207b"></script></script>
+</body>
+</html>

@@ -1,0 +1,410 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Clairo — Scores</title>
+  <link rel="icon" href="/favicon.ico" />
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --panel-hover: #263449;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --win: #4ade80;
+      --loss: #f87171;
+      --accent: #38bdf8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 28px 18px 48px;
+    }
+    .wrap { max-width: 960px; margin: 0 auto; }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+    h1 { margin: 0; font-size: 1.5rem; letter-spacing: -0.02em; }
+    .nav { display: flex; gap: 10px; align-items: center; }
+    a.btn, button.btn {
+      background: var(--panel);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 0.9rem;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    a.btn:hover, button.btn:hover { border-color: var(--accent); color: var(--accent); }
+    .version-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+    .vtab {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--panel);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-color 0.12s, background 0.12s;
+    }
+    .vtab:hover { border-color: var(--accent); background: var(--panel-hover); }
+    .vtab.active {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.14);
+      color: #fff;
+    }
+    .vtab-meta {
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+    .vtab.active .vtab-meta { color: var(--accent); }
+    .version-banner {
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin: 0 0 14px;
+    }
+    .version-banner strong { color: var(--text); }
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+    .card .label { color: var(--muted); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.05em; }
+    .card .val { font-size: 1.6rem; font-weight: 700; margin-top: 4px; }
+    h2 { font-size: 1.05rem; margin: 22px 0 10px; color: var(--muted); font-weight: 600; }
+    .table-wrap {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    @media (max-width: 600px) {
+      body { padding: 16px 12px 36px; }
+      h1 { font-size: 1.25rem; }
+      .vtab { padding: 8px 11px; font-size: 0.84rem; }
+      .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+      .card { padding: 11px 12px; }
+      .card .val { font-size: 1.3rem; }
+      th, td { padding: 8px 10px; font-size: 0.84rem; }
+      .empty { text-align: left; padding: 18px 14px; }
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+    th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid rgba(148,163,184,0.14); white-space: nowrap; }
+    th { color: var(--muted); font-weight: 600; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.04em; }
+    tr:last-child td { border-bottom: none; }
+    tr.clickable { cursor: pointer; }
+    tr.clickable:hover td { background: rgba(56, 189, 248, 0.08); }
+    .num { text-align: right; font-variant-numeric: tabular-nums; }
+    .pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+    .pill.human { background: rgba(74, 222, 128, 0.16); color: var(--win); }
+    .pill.clairo { background: rgba(248, 113, 113, 0.16); color: var(--loss); }
+    .pill.early { background: rgba(148, 163, 184, 0.18); color: var(--muted); }
+    .pill.ver { background: rgba(56, 189, 248, 0.15); color: var(--accent); font-weight: 500; }
+    .section-note { font-size: 0.82rem; color: var(--muted); font-weight: 400; margin-left: 6px; }
+    .muted { color: var(--muted); }
+    .empty { padding: 24px; text-align: center; color: var(--muted); }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>Clairo — Player Scores</h1>
+      <div class="nav">
+        <button class="btn" id="refreshBtn" type="button">Refresh</button>
+        <a class="btn" href="/">Back to Game</a>
+      </div>
+    </header>
+
+    <div class="version-tabs" id="versionTabs" role="tablist" aria-label="Bot versions"></div>
+    <p class="version-banner" id="versionBanner"></p>
+
+    <div class="cards" id="summaryCards">
+      <div class="card"><div class="label">Counted Games</div><div class="val" id="mGames">—</div></div>
+      <div class="card"><div class="label">Clairo Record</div><div class="val" id="mRecord">—</div></div>
+      <div class="card"><div class="label">Clairo Win %</div><div class="val" id="mWinPct">—</div></div>
+      <div class="card"><div class="label">Signed-Up Players</div><div class="val" id="mUsers">—</div></div>
+      <div class="card"><div class="label">Early Resigns</div><div class="val muted" id="mEarly">—</div></div>
+    </div>
+
+    <section id="versionsOverviewSection" class="hidden">
+      <h2>Leaderboard by Version <span class="section-note">(click a version to view its leaderboard)</span></h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Version</th>
+              <th class="num">Counted Games</th>
+              <th class="num">Clairo W–L</th>
+              <th class="num">Clairo Win %</th>
+              <th class="num">Early Resigns</th>
+            </tr>
+          </thead>
+          <tbody id="versionsBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <h2 id="playersHeading">Players vs Clairo</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Player</th>
+            <th class="num">Games</th>
+            <th class="num">W–L (Player)</th>
+            <th class="num">Player Win %</th>
+            <th class="num">Avg VP (Player–Clairo)</th>
+            <th class="num">Early Resigns</th>
+            <th class="num">Last Played</th>
+          </tr>
+        </thead>
+        <tbody id="playersBody"><tr><td colspan="7" class="empty">Loading…</td></tr></tbody>
+      </table>
+    </div>
+
+    <h2>Recent Games</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr id="recentHeadRow">
+            <th>When</th>
+            <th>Player</th>
+            <th class="ver-col hidden">Version</th>
+            <th>Result</th>
+            <th class="num">Score (VP)</th>
+            <th class="num">Seat</th>
+            <th class="num">Turns</th>
+          </tr>
+        </thead>
+        <tbody id="recentBody"><tr><td colspan="6" class="empty">Loading…</td></tr></tbody>
+      </table>
+    </div>
+
+    <h2>Early Resigns <span class="section-note" id="earlyRuleNote">(excluded from leaderboard)</span></h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr id="earlyHeadRow">
+            <th>When</th>
+            <th>Player</th>
+            <th class="ver-col hidden">Version</th>
+            <th>Status</th>
+            <th class="num">Score (VP)</th>
+            <th class="num">Seat</th>
+            <th class="num">Turns</th>
+          </tr>
+        </thead>
+        <tbody id="earlyBody"><tr><td colspan="6" class="empty">Loading…</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    let latestData = null;
+    let activeVersion = new URLSearchParams(location.search).get("version") || "";
+
+    function fmtTime(ts) {
+      if (!ts) return "—";
+      const d = new Date(ts * 1000);
+      return d.toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+    }
+    function esc(s) {
+      return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c]));
+    }
+
+    function selectVersion(verId, pushUrl = true) {
+      activeVersion = verId;
+      if (pushUrl) {
+        const u = new URL(location.href);
+        if (verId) u.searchParams.set("version", verId);
+        else u.searchParams.delete("version");
+        history.replaceState(null, "", u.toString());
+      }
+      render();
+    }
+
+    function render() {
+      if (!latestData) return;
+      const versions = latestData.versions || [];
+      const byVersion = latestData.byVersion || {};
+
+      if (!activeVersion || !byVersion[activeVersion]) {
+        const firstWithGames = versions.find(v => (v.games || 0) > 0);
+        activeVersion = firstWithGames ? firstWithGames.id : (versions[0] ? versions[0].id : "all");
+      }
+
+      const tabsEl = document.getElementById("versionTabs");
+      const allBoard = byVersion.all || latestData;
+      const allOv = allBoard.overall || {};
+      const tabItems = [
+        ...versions.map(v => ({
+          id: v.id,
+          label: v.short || v.name,
+          meta: v.games > 0 ? `${v.botWins}–${v.humanWins}` : "0 games",
+        })),
+        {
+          id: "all",
+          label: "All Versions",
+          meta: allOv.games > 0 ? `${allOv.botWins}–${allOv.humanWins}` : "0 games",
+        },
+      ];
+      tabsEl.innerHTML = tabItems.map(t => `
+        <button type="button" class="vtab${t.id === activeVersion ? ' active' : ''}" data-ver="${esc(t.id)}" role="tab" aria-selected="${t.id === activeVersion ? 'true' : 'false'}">
+          <span>${esc(t.label)}</span>
+          <span class="vtab-meta">${esc(t.meta)}</span>
+        </button>
+      `).join("");
+      tabsEl.querySelectorAll(".vtab").forEach(btn => {
+        btn.addEventListener("click", () => selectVersion(btn.dataset.ver));
+      });
+
+      const board = byVersion[activeVersion] || allBoard;
+      const o = board.overall || {};
+      const showVerCol = activeVersion === "all";
+
+      const bannerEl = document.getElementById("versionBanner");
+      if (showVerCol) {
+        bannerEl.innerHTML = `Showing <strong>All Versions combined</strong> across ${versions.length} bot versions.`;
+      } else {
+        bannerEl.innerHTML = `Dedicated leaderboard for <strong>${esc(board.name || activeVersion)}</strong>.`;
+      }
+      document.getElementById("playersHeading").textContent =
+        showVerCol ? "Players vs Clairo (All Versions)" : `Players vs Clairo — ${board.short || board.name || activeVersion}`;
+
+      document.getElementById("mGames").textContent = o.games ?? 0;
+      document.getElementById("mRecord").textContent = `${o.botWins ?? 0}–${o.humanWins ?? 0}`;
+      document.getElementById("mWinPct").textContent = o.botWinRate != null ? `${(o.botWinRate * 100).toFixed(1)}%` : "—";
+      document.getElementById("mUsers").textContent = o.registeredUsers ?? 0;
+      document.getElementById("mEarly").textContent = o.earlyResigns ?? 0;
+      if (o.earlyResignRule) {
+        document.getElementById("earlyRuleNote").textContent =
+          `(excluded from leaderboard · resigned at ≤ ${o.earlyResignRule.maxTurns} turns & both ≤ ${o.earlyResignRule.maxVp} VP)`;
+      }
+
+      const ovSec = document.getElementById("versionsOverviewSection");
+      const vb = document.getElementById("versionsBody");
+      if (showVerCol && versions.length) {
+        ovSec.classList.remove("hidden");
+        vb.innerHTML = versions.map(v => `
+          <tr class="clickable" data-ver="${esc(v.id)}">
+            <td><strong>${esc(v.name)}</strong></td>
+            <td class="num">${v.games}</td>
+            <td class="num">${v.botWins}–${v.humanWins}</td>
+            <td class="num">${v.botWinRate != null ? (v.botWinRate * 100).toFixed(1) + '%' : '—'}</td>
+            <td class="num muted">${v.earlyResigns || 0}</td>
+          </tr>
+        `).join("");
+        vb.querySelectorAll("tr.clickable").forEach(tr => {
+          tr.addEventListener("click", () => selectVersion(tr.dataset.ver));
+        });
+      } else {
+        ovSec.classList.add("hidden");
+      }
+
+      document.querySelectorAll(".ver-col").forEach(el => {
+        el.classList.toggle("hidden", !showVerCol);
+      });
+
+      const pb = document.getElementById("playersBody");
+      if (!board.players || !board.players.length) {
+        pb.innerHTML = `<tr><td colspan="7" class="empty">No completed games yet${showVerCol ? '' : ' on this version'}.</td></tr>`;
+      } else {
+        pb.innerHTML = board.players.map(p => `
+          <tr>
+            <td><strong>${esc(p.username)}</strong>${p.isGuest ? ' <span class="muted">(not signed in)</span>' : ''}</td>
+            <td class="num">${p.games}</td>
+            <td class="num">${p.humanWins}–${p.botWins}</td>
+            <td class="num">${p.humanWinRate != null ? (p.humanWinRate * 100).toFixed(1) + '%' : '—'}</td>
+            <td class="num">${p.avgHumanVp}–${p.avgBotVp}</td>
+            <td class="num muted">${p.earlyResigns || 0}</td>
+            <td class="num muted">${fmtTime(p.lastPlayed)}</td>
+          </tr>
+        `).join("");
+      }
+
+      const colSpan = showVerCol ? 7 : 6;
+      const rb = document.getElementById("recentBody");
+      if (!board.recentGames || !board.recentGames.length) {
+        rb.innerHTML = `<tr><td colspan="${colSpan}" class="empty">No completed games yet${showVerCol ? '' : ' on this version'}.</td></tr>`;
+      } else {
+        rb.innerHTML = board.recentGames.map(g => `
+          <tr>
+            <td class="muted">${fmtTime(g.finishedAt)}</td>
+            <td><strong>${esc(g.username)}</strong></td>
+            ${showVerCol ? `<td><span class="pill ver">${esc(g.versionShort || g.versionId || '—')}</span></td>` : ''}
+            <td><span class="pill ${g.humanWon ? 'human' : 'clairo'}">${g.humanWon ? 'Player won' : (g.resigned ? 'Clairo won (resign)' : 'Clairo won')}</span></td>
+            <td class="num">${g.humanVp}–${g.botVp}</td>
+            <td class="num muted">${g.humanSeat === 0 ? '1st' : '2nd'}</td>
+            <td class="num muted">${g.turns}</td>
+          </tr>
+        `).join("");
+      }
+
+      const eb = document.getElementById("earlyBody");
+      if (!board.earlyResigns || !board.earlyResigns.length) {
+        eb.innerHTML = `<tr><td colspan="${colSpan}" class="empty">No early resigns recorded${showVerCol ? '' : ' on this version'}.</td></tr>`;
+      } else {
+        eb.innerHTML = board.earlyResigns.map(g => `
+          <tr>
+            <td class="muted">${fmtTime(g.finishedAt)}</td>
+            <td><strong>${esc(g.username)}</strong></td>
+            ${showVerCol ? `<td><span class="pill ver">${esc(g.versionShort || g.versionId || '—')}</span></td>` : ''}
+            <td><span class="pill early">Early resign</span></td>
+            <td class="num">${g.humanVp}–${g.botVp}</td>
+            <td class="num muted">${g.humanSeat === 0 ? '1st' : '2nd'}</td>
+            <td class="num muted">${g.turns}</td>
+          </tr>
+        `).join("");
+      }
+    }
+
+    async function load() {
+      const key = new URLSearchParams(location.search).get("key") || "";
+      const res = await fetch("/api/leaderboard?key=" + encodeURIComponent(key), { cache: "no-store" });
+      if (!res.ok) return;
+      latestData = await res.json();
+      render();
+    }
+    document.getElementById("refreshBtn").addEventListener("click", load);
+    load();
+    setInterval(load, 15000);
+  </script>
+</body>
+</html>
